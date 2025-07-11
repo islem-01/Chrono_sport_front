@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../widgets/custom_dropdown.dart';
+
 class InscriptionPage extends StatefulWidget {
   const InscriptionPage({super.key});
 
@@ -91,7 +93,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
               primary: _primaryColor,
-              onPrimary: Colors.white,
+              onPrimary: Colors.black,
               onSurface: _secondaryColor,
             ),
             textButtonTheme: TextButtonThemeData(
@@ -415,7 +417,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                       const SizedBox(height: 16),
 
                       // Taille de pull
-                      _buildDropdown(
+                      CustomDropdown(
                         label: 'Taille de pull',
                         value: _selectedTaillePull,
                         items: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'],
@@ -424,10 +426,11 @@ class _InscriptionPageState extends State<InscriptionPage> {
                         icon: Icons.straighten_outlined,
                       ),
 
+
                       const SizedBox(height: 16),
 
                       // Pays, état, ville
-                      _buildDropdown(
+                      CustomDropdown(
                         label: 'Pays',
                         value: _selectedCountry,
                         items: countryState.keys.toList(),
@@ -445,7 +448,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                       const SizedBox(height: 12),
 
                       if (_selectedCountry != null)
-                        _buildDropdown(
+                        CustomDropdown(
                           label: 'État',
                           value: _selectedState,
                           items: states,
@@ -459,9 +462,9 @@ class _InscriptionPageState extends State<InscriptionPage> {
                           icon: Icons.map_outlined,
                         ),
 
-                      if (_selectedState != null) ...[
-                        const SizedBox(height: 12),
-                        _buildDropdown(
+
+                      if (_selectedState != null)
+                        CustomDropdown(
                           label: 'Ville',
                           value: _selectedCity,
                           items: cities,
@@ -469,7 +472,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                           validator: (val) => val == null ? 'Ville requise' : null,
                           icon: Icons.location_city_outlined,
                         ),
-                      ],
+
 
                       const SizedBox(height: 20),
 
@@ -592,56 +595,6 @@ class _InscriptionPageState extends State<InscriptionPage> {
             ),
           ),
           validator: validator,
-        ),
-      ],
-    );
-  }
-
-  // Widget pour dropdown
-  Widget _buildDropdown({
-    required String label,
-    required String? value,
-    required List<String> items,
-    required void Function(String?) onChanged,
-    required String? Function(String?)? validator,
-    IconData? icon,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 8, bottom: 4),
-          child: Text(label, style: _labelStyle),
-        ),
-        DropdownButtonFormField<String>(
-          value: value,
-          items: items.map((String val) {
-            return DropdownMenuItem<String>(
-              value: val,
-              child: Text(val, style: _bodyStyle),
-            );
-          }).toList(),
-          onChanged: onChanged,
-          validator: validator,
-          style: _bodyStyle,
-          decoration: InputDecoration(
-            prefixIcon: icon != null ? Icon(icon, size: 20, color: _secondaryColor) : null,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: _primaryColor, width: 2),
-            ),
-          ),
-          borderRadius: BorderRadius.circular(10),
-          icon: Icon(Icons.arrow_drop_down, color: _secondaryColor),
-          dropdownColor: _cardColor,
         ),
       ],
     );

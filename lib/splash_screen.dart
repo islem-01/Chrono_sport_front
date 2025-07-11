@@ -1,77 +1,121 @@
+import 'package:chrono_sports_events/pages/LanguageSelector.dart';
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
+import 'package:video_player/video_player.dart';
 import 'main_page.dart';
-
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+  late VideoPlayerController _controller;
+  String _selectedLanguage = '';
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
-  late AnimationController _logoFadeController;
-  late Animation<double> _logoFadeAnimation;
-  bool _showLogo = false;
+  late AnimationController _animController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
     super.initState();
-    _logoFadeController = AnimationController(
+
+    _controller = VideoPlayerController.asset('assets/chrono_sports_events.mp4')
+      ..initialize().then((_) {
+        setState(() {});
+        _controller.setLooping(true);  // boucle la vidéo si tu veux
+        _controller.play();
+      });
+
+    _animController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 1),
+      duration: const Duration(milliseconds: 800),
     );
-    _logoFadeAnimation = CurvedAnimation(parent: _logoFadeController, curve: Curves.easeIn);
+
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeIn),
+    );
+
+    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
+    );
+
+    // Animation apparition choix langue au démarrage
+    _animController.forward();
   }
 
   @override
   void dispose() {
-    _logoFadeController.dispose();
+    _controller.dispose();
+    _animController.dispose();
     super.dispose();
   }
 
-  void _startLogoTransition() {
-    setState(() => _showLogo = true);
-    _logoFadeController.forward();
-
-    Future.delayed(const Duration(seconds: 2), () {
-      if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const MainPage()),
-      );
+  void _onLanguageSelected(String langCode) {
+    setState(() {
+      _selectedLanguage = langCode;
     });
+
+    _controller.pause();
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const MainPage()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Center(
-        child: !_showLogo
-            ? Lottie.asset(
-          'assets/animation.json',
-          width: 220,
-          height: 220,
-          fit: BoxFit.contain,
-          onLoaded: (composition) {
-            Future.delayed(composition.duration, () {
-              if (!mounted) return;
-              _startLogoTransition();
-            });
-          },
-        )
-            : FadeTransition(
-          opacity: _logoFadeAnimation,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset('assets/logo.png', height: 120),
-              const SizedBox(height: 20),
-            ],
+      body: _controller.value.isInitialized
+          ? Stack(
+        children: [
+          Container(color: Colors.black),
+          Center(
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height,
+              child: AspectRatio(
+                aspectRatio: _controller.value.aspectRatio,
+                child: VideoPlayer(_controller),
+              ),
+            ),
           ),
-        ),
-      ),
+          Positioned(
+            bottom: 40,
+            left: 0,
+            right: 0,
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: SlideTransition(
+                position: _slideAnimation,
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 30),
+                  padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        "Choisissez la langue",
+                        style: TextStyle(
+                          color: Color(0xFFE7060E),
+                          fontSize: 10,
+
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      LanguageSelector(onLanguageChanged: _onLanguageSelected),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      )
+          : const SizedBox.shrink(),
     );
+
+
   }
 }
