@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "152007575843",
+    "project_id": "singular-citron-421215",
+    "storage_bucket": "singular-citron-421215.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:152007575843:android:8aef98fee7e59f6654a496",
+        "android_client_info": {
+          "package_name": "com.example.chrono_sports_events"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtFHrBowhroMDuX9-OL0UaVrhGW4cFHgE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
